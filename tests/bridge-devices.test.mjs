@@ -107,6 +107,7 @@ test('all supported Homey device mappings initialize with the current Matter mod
 
   const [tiltEndpoint] = bridge.deviceEndpointInstances['switchbot-tilt'];
   assert.equal(tiltEndpoint.state.windowCovering.currentPositionLiftPercent100ths, 0);
+  assert.equal(tiltEndpoint.state.windowCovering.currentPositionLiftPercentage, 0);
   await tiltEndpoint.act((agent) => agent.windowCovering.downOrClose());
   await tiltEndpoint.act((agent) => agent.windowCovering.upOrOpen());
   await tiltEndpoint.act((agent) => agent.windowCovering.goToLiftPercentage({ liftPercent100thsValue: 5000 }));
@@ -120,10 +121,12 @@ test('all supported Homey device mappings initialize with the current Matter mod
   await callbacks['switchbot-tilt:windowcoverings_tilt_set'](0.75);
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.equal(tiltEndpoint.state.windowCovering.currentPositionLiftPercent100ths, 5000);
+  assert.equal(tiltEndpoint.state.windowCovering.currentPositionLiftPercentage, 50);
   await tiltEndpoint.act((agent) => agent.windowCovering.downOrClose());
   assert.equal(commands.at(-1).value, 1);
   await callbacks['switchbot-tilt:windowcoverings_tilt_set'](0.5);
   await new Promise(resolve => setTimeout(resolve, 50));
+  assert.equal(tiltEndpoint.state.windowCovering.currentPositionLiftPercentage, 0);
   await tiltEndpoint.act((agent) => agent.windowCovering.downOrClose());
   assert.equal(commands.at(-1).value, 1);
   await assert.rejects(tiltEndpoint.act((agent) => agent.windowCovering.stopMotion()), /not supported/);
